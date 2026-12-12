@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Avi's Reading</title>
+<meta name="claude:search" content="Leveled picture-book reader for a beginning reader. A child reads short illustrated stories, taps any word to hear it, taps animals and objects in the pictures, and rates each story easy, just right or hard so the next story gets harder or easier. Tricky sight words show in red. Chunky, cheerful storybook style, like early readers or leveled readers.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Avi's Reading">
+<meta name="theme-color" content="#FFF5E6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:"Fredoka";font-weight:400;font-display:swap;src:url(fredoka-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Fredoka";font-weight:500;font-display:swap;src:url(fredoka-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Fredoka";font-weight:600;font-display:swap;src:url(fredoka-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Fredoka";font-weight:700;font-display:swap;src:url(fredoka-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#FFF5E6,#17131C);--card:light-dark(#fff,#262030);--ink:light-dark(#2A2838,#F5EFE8);--muted:light-dark(#7A7489,#B3A9BC);--line:light-dark(#EEDFC8,#3A3044);--gray:light-dark(#E8DFD0,#3A3044);--blue:#2F6BEA;--blued:#1F4DB8;--sun:#FFB547;--sund:#D98A14;--red:#E5373C;--green:#22B573;--greend:#138A54;--orange:#F08A1C;--oranged:#C46A0E}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Fredoka",system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.5}
+body{min-height:100dvh;touch-action:manipulation;padding-top:env(safe-area-inset-top);overflow-x:clip}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.screen{display:none;max-width:640px;margin:0 auto;padding:18px 16px 30px}.screen.on{display:block}
+.btn3d{border-radius:22px;color:#fff;font-weight:700;transition:transform .08s}
+.btn3d:active{transform:translateY(4px)}
+.pic{display:block;width:100%;border-radius:24px;box-shadow:0 6px 0 var(--line);background:#BFE6FF}
+.pic .it{cursor:pointer}.pic .in{transform-box:fill-box;transform-origin:50% 100%}
+.pic .fl .in{animation:bob 3.2s ease-in-out infinite}
+.pic .in.hop{animation:hop .55s ease-out}
+@keyframes hop{35%{transform:translateY(-16px) scale(1.08)}70%{transform:translateY(0) scale(.97)}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hello{font-size:clamp(36px,9vw,48px);font-weight:700;line-height:1.05;margin:6px 0 2px}
+.badge{background:var(--sun);color:#3A2A08;font-weight:700;border-radius:16px;padding:6px 14px;font-size:18px;white-space:nowrap}
+.sub{color:var(--muted);margin:0 0 14px}
+.next{background:var(--card);border-radius:28px;box-shadow:0 7px 0 var(--line);padding:12px 12px 16px;margin-bottom:18px}
+.next h2{font-size:28px;margin:12px 6px 2px;line-height:1.15}
+.next p{margin:0 6px 12px;color:var(--muted)}
+.go{width:100%;font-size:28px;padding:18px;background:linear-gradient(135deg,var(--blue),#5C8BFF);box-shadow:0 7px 0 var(--blued)}
+.go:active{box-shadow:0 2px 0 var(--blued)}
+h3{font-size:18px;color:var(--muted);font-weight:600;margin:24px 0 10px}
+.path{display:flex;gap:6px;align-items:flex-end}
+.path div{flex:1;border-radius:12px;background:var(--gray);text-align:center;font-weight:700;color:var(--muted);padding:6px 0;font-size:18px}
+.path .dn{background:var(--green);color:#fff}
+.path .cur{background:var(--sun);color:#3A2A08;padding:14px 0;font-size:22px}
+.plab{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-top:6px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.bk{background:var(--card);border-radius:18px;box-shadow:0 4px 0 var(--line);padding:6px 6px 10px;text-align:left}
+.bk svg{display:block;width:100%;border-radius:12px}
+.bk b{display:block;font-size:16px;line-height:1.2;margin:7px 4px 2px}
+.bk span{font-size:14px;color:var(--muted);margin:0 4px}
+.bk[disabled]{opacity:.4;cursor:default}
+.tag{display:inline-block;border-radius:8px;padding:0 7px;font-size:13px;font-weight:600;color:#fff}
+.t-easy{background:var(--green)}.t-right{background:var(--blue)}.t-hard{background:var(--orange)}
+.lockline{color:var(--muted);font-size:15px;margin-top:10px}
+</style>
+<section class="screen on" id="home">
+  <div class="top"><div class="hello">Avi's Reading</div><div class="badge" id="hBadge">Level 1</div></div>
+  <p class="sub" id="hSub">Read a story, then tell how it felt.</p>
+  <div class="next">
+    <div id="hPic"></div>
+    <h2 id="hTitle"></h2>
+    <p id="hInfo"></p>
+    <button class="btn3d go" id="hGo">Read it</button>
+  </div>
+  <h3>My reading path</h3>
+  <div class="path" id="path"></div>
+  <div class="plab"><span>Short words</span><span>Chapter style</span></div>
+  <h3>My bookshelf</h3>
+  <div class="shelf" id="shelf"></div>
+  <div class="lockline" id="lockline"></div>
+  <div class="lockline" id="offl" style="text-align:center"></div>
+</section>
+
+<style>
+#read{padding:0;min-height:calc(100dvh - env(safe-area-inset-top));flex-direction:column}
+#read.on{display:flex}
+.rtop{display:flex;align-items:center;gap:10px;padding:12px 16px 8px}
+.x{font-size:26px;width:44px;height:44px;border-radius:12px;background:var(--card);box-shadow:0 2px 0 var(--line);line-height:1}
+.dots{flex:1;display:flex;gap:6px}.dots i{flex:1;height:10px;border-radius:6px;background:var(--gray)}.dots i.on{background:var(--green)}
+.rbody{flex:1;padding:0 16px;max-width:760px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+#rPic .pic{max-height:44dvh;object-fit:contain}
+.find{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600;color:var(--muted);min-height:28px}
+.find.ok{color:var(--greend)}
+.text{font-weight:500;line-height:1.5;background:var(--card);border-radius:22px;padding:16px 18px;box-shadow:0 4px 0 var(--line)}
+.wd{border-radius:8px;padding:0 1px;cursor:pointer}
+.wd.red{color:var(--red);font-weight:600}
+.wd.lit{background:light-dark(#FFE7A3,#5A4510)}
+.rbar{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;padding:12px 16px calc(16px + env(safe-area-inset-bottom));max-width:760px;width:100%;margin:0 auto}
+.rbar button{height:70px;font-size:24px}
+.back{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line)}
+.fwd{background:var(--green);box-shadow:0 5px 0 var(--greend)}
+.hear{background:var(--card);box-shadow:0 5px 0 var(--line);color:var(--ink);padding:0 16px;display:flex;align-items:center;gap:6px;font-size:18px!important}
+.hear svg{width:24px;height:24px}
+.back[disabled]{opacity:.35}
+.tip{color:var(--muted);font-size:14px;text-align:center;margin:0}
+</style>
+<section class="screen" id="read">
+  <div class="rtop"><button class="x" id="rX" aria-label="Back to home">×</button><div class="dots" id="rDots"></div></div>
+  <div class="rbody">
+    <div id="rPic"></div>
+    <div class="find" id="rFind"></div>
+    <div class="text" id="rText"></div>
+    <p class="tip">Stuck on a word? Tap it to hear it.</p>
+  </div>
+  <div class="rbar">
+    <button class="btn3d back" id="rBack">‹ Back</button>
+    <button class="btn3d hear" id="rHear"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>Read to me</button>
+    <button class="btn3d fwd" id="rNext">Next ›</button>
+  </div>
+</section>
+
+<style>
+#rate,#after{text-align:center;padding-top:30px}
+.q{font-size:clamp(30px,8vw,42px);font-weight:700;line-height:1.1;margin:10px 0 6px}
+.faces{display:grid;gap:14px;margin-top:22px}
+.face{display:flex;align-items:center;gap:16px;padding:16px 20px;font-size:30px;text-align:left}
+.face svg{width:64px;height:64px;flex:none}
+.face small{display:block;font-size:16px;font-weight:500;opacity:.95}
+.f-easy{background:var(--green);box-shadow:0 7px 0 var(--greend)}
+.f-right{background:var(--blue);box-shadow:0 7px 0 var(--blued)}
+.f-hard{background:var(--orange);box-shadow:0 7px 0 var(--oranged)}
+.burst{font-size:80px;line-height:1;color:var(--sun);margin-top:10px}
+.burst.up{animation:pop 1s ease-out}
+@keyframes pop{0%{transform:scale(.2) rotate(-40deg)}60%{transform:scale(1.25) rotate(10deg)}100%{transform:scale(1)}}
+.amsg{font-size:19px;color:var(--muted);margin:6px auto 22px;max-width:440px}
+.wide{width:100%;font-size:24px;padding:18px;margin-bottom:14px}
+.home{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line)}
+.helpw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 22px}
+.helpw button{background:var(--card);box-shadow:0 3px 0 var(--line);border-radius:12px;padding:6px 14px;font-size:22px;font-weight:600;min-height:44px}
+</style>
+<section class="screen" id="rate">
+  <div class="q">How was that story?</div>
+  <p class="amsg" style="margin-bottom:0">Be honest. It helps pick your next story.</p>
+  <div class="faces">
+    <button class="btn3d face f-easy" data-r="easy"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fff" opacity=".25"/><circle cx="22" cy="26" r="4" fill="#fff"/><circle cx="42" cy="26" r="4" fill="#fff"/><path d="M18 38q14 16 28 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg><div>Easy<small>I could read it all</small></div></button>
+    <button class="btn3d face f-right" data-r="right"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fff" opacity=".25"/><circle cx="22" cy="26" r="4" fill="#fff"/><circle cx="42" cy="26" r="4" fill="#fff"/><path d="M20 40q12 8 24 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg><div>Just right<small>A few tricky words</small></div></button>
+    <button class="btn3d face f-hard" data-r="hard"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fff" opacity=".25"/><circle cx="22" cy="26" r="4" fill="#fff"/><circle cx="42" cy="26" r="4" fill="#fff"/><path d="M20 44q12-8 24 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg><div>Hard<small>Lots of words I didn't know</small></div></button>
+  </div>
+</section>
+
+<section class="screen" id="after">
+  <div class="burst" id="aBurst">★</div>
+  <div class="q" id="aTitle"></div>
+  <p class="amsg" id="aMsg"></p>
+  <div id="aHelpBox"><p class="amsg" style="margin-bottom:10px">Words you tapped. Tap to hear them again:</p><div class="helpw" id="aHelp"></div></div>
+  <button class="btn3d wide go" id="aNext">Next story ›</button>
+  <button class="btn3d wide home" id="aHome">Home</button>
+</section>
+
+<style>
+#grown{margin-top:28px;background:var(--card);border-radius:18px;box-shadow:0 4px 0 var(--line);padding:4px 16px}
+#grown summary{font-weight:600;padding:12px 0;cursor:pointer;min-height:44px}
+#grown p{font-size:15px;color:var(--muted);margin:0 0 12px}
+.lvlset{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.lvlset button{width:48px;height:48px;border-radius:14px;background:var(--bg);font-size:26px;font-weight:700;box-shadow:0 3px 0 var(--line)}
+.lvlset b{font-size:22px}
+.log{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px}
+.log td,.log th{text-align:left;padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}
+.log th{color:var(--muted);font-weight:600}
+.link{color:var(--muted);font-size:15px;text-decoration:underline;padding:10px 0;min-height:44px}
+.links{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.links a{color:var(--blue);font-size:15px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.sheet.on{display:flex}
+.sheet .in{background:var(--bg);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+.row{display:flex;gap:10px}.row button{flex:1;font-size:18px;font-weight:600;padding:14px;border-radius:16px;min-height:50px;background:var(--card);box-shadow:0 4px 0 var(--line)}
+.row .danger{background:var(--red);color:#fff;box-shadow:none}
+</style>
+<div class="screen" id="grownWrap" style="padding-top:0">
+<details id="grown">
+  <summary>For grown-ups</summary>
+  <p>Each story ends with Easy, Just right or Hard. Easy moves up a level right away. Two Just rights in a row move up a level. Two Hards in a row move down one. Ratings on stories from an earlier level don't change the level. Red words from Ms. LeDuc's list show in red.</p>
+  <div class="lvlset"><button id="gDown" aria-label="Lower level">−</button><b id="gLvl">Level 1</b><button id="gUp" aria-label="Raise level">+</button></div>
+  <table class="log"><thead><tr><th>When</th><th>Story</th><th>Felt</th><th>Words tapped</th></tr></thead><tbody id="gLog"></tbody></table>
+  <div class="links"><button class="link" id="gReset">Start over</button></div>
+</details>
+</div>
+<div class="sheet" id="sheet"><div class="in"><p>Clear all reading progress and go back to level 1?</p><div class="row"><button id="sNo">Keep it</button><button class="danger" id="sYes">Start over</button></div></div></div>
+
+<script>
+{
+const K="#2A2838";
+const e=(x,y,r=3)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${K}"/><circle cx="${x+r/3}" cy="${y-r/3}" r="${r/3}" fill="#fff"/>`;
+const smile=(x,y,w=4)=>`<path d="M${x-w}${y}q${w} ${w*.8} ${w*2} 0" stroke="${K}" fill="none" stroke-width="1.8" stroke-linecap="round"/>`;
+const person=(sk,hr,sh,pa,lng,dress)=>`<rect x="-8" y="-18" width="6" height="18" rx="2" fill="${pa}"/><rect x="2" y="-18" width="6" height="18" rx="2" fill="${pa}"/>`+
+ (lng?`<rect x="-14" y="-62" width="6" height="${lng}" rx="3" fill="${hr}"/><rect x="8" y="-62" width="6" height="${lng}" rx="3" fill="${hr}"/>`:"")+
+ `<rect x="-18" y="-42" width="6" height="20" rx="3" fill="${sk}"/><rect x="12" y="-42" width="6" height="20" rx="3" fill="${sk}"/>`+
+ (dress?`<path d="M-11-44h22l7 28h-36z" fill="${sh}"/>`:`<rect x="-12" y="-44" width="24" height="28" rx="8" fill="${sh}"/>`)+
+ `<circle cy="-56" r="12" fill="${sk}"/><path d="M-12-57q0-15 12-15q12 0 12 15q-5-7-12-7q-7 0-12 7z" fill="${hr}"/>${e(-4,-56,2)}${e(4,-56,2)}${smile(0,-50,3.5)}`;
+const O={
+cat:()=>`<path d="M20-12q24-4 18-30" stroke="#F29A4A" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="4" cy="-13" rx="22" ry="13" fill="#F29A4A"/><circle cx="-14" cy="-32" r="15" fill="#F29A4A"/><path d="M-27-40l2-16 10 9zM-1-40l-2-16-10 9z" fill="#F29A4A"/>${e(-19,-34)}${e(-9,-34)}${smile(-14,-27,2)}`,
+dog:()=>`<path d="M28-20q10-8 6-18" stroke="#A86B3C" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="-10" y="-12" width="7" height="12" rx="3" fill="#A86B3C"/><rect x="15" y="-12" width="7" height="12" rx="3" fill="#A86B3C"/><ellipse cx="6" cy="-17" rx="24" ry="12" fill="#A86B3C"/><circle cx="-18" cy="-34" r="14" fill="#A86B3C"/><ellipse cx="-31" cy="-31" rx="5" ry="10" fill="#6E4120"/><ellipse cx="-5" cy="-31" rx="5" ry="10" fill="#6E4120"/>${e(-23,-37)}${e(-13,-37)}<circle cx="-18" cy="-28" r="3.5" fill="${K}"/>`,
+frog:()=>`<ellipse cx="-18" cy="-2" rx="9" ry="4" fill="#3A9140"/><ellipse cx="18" cy="-2" rx="9" ry="4" fill="#3A9140"/><ellipse cy="-13" rx="24" ry="13" fill="#4CB050"/><circle cx="-10" cy="-25" r="8" fill="#4CB050"/><circle cx="10" cy="-25" r="8" fill="#4CB050"/><circle cx="-10" cy="-26" r="5" fill="#fff"/><circle cx="10" cy="-26" r="5" fill="#fff"/>${e(-10,-26,2.5)}${e(10,-26,2.5)}<path d="M-10-12q10 7 20 0" stroke="${K}" fill="none" stroke-width="2" stroke-linecap="round"/>`,
+duck:()=>`<ellipse cx="4" cy="-12" rx="20" ry="12" fill="#FFD23F"/><path d="M20-16l9-7-2 12z" fill="#FFD23F"/><circle cx="-12" cy="-29" r="10" fill="#FFD23F"/><path d="M-21-29l-11 3 11 4z" fill="#F08A1C"/>${e(-14,-31,2.5)}<path d="M0-14q8 6 14 0" stroke="#E2B21C" stroke-width="3" fill="none"/>`,
+fish:()=>`<path d="M14-12l14-10v20z" fill="#FF8A3D"/><ellipse cy="-12" rx="18" ry="10" fill="#FF8A3D"/>${e(-9,-14,2.5)}<path d="M-1-19q4 7 0 14" stroke="#E06A20" fill="none" stroke-width="2"/>`,
+bird:()=>`<path d="M8-12l12-6v10z" fill="#3577C4"/><circle cy="-12" r="11" fill="#4C9BE8"/><path d="M-1-12q6 9 11-2" fill="#3577C4"/><path d="M-10-14l-7 2 7 3z" fill="#F0A020"/>${e(-5,-15,2)}`,
+bee:()=>`<ellipse cx="-4" cy="-24" rx="6" ry="10" fill="#EAF6FF" transform="rotate(-20 -4 -24)"/><ellipse cx="6" cy="-24" rx="6" ry="10" fill="#EAF6FF" transform="rotate(20 6 -24)"/><ellipse cy="-12" rx="14" ry="10" fill="#FFC928"/><path d="M-3-21v18M5-21v18" stroke="${K}" stroke-width="4"/>${e(-9,-14,2)}<path d="M14-12h5" stroke="${K}" stroke-width="2"/>`,
+fox:()=>`<path d="M18-10q26 2 24-24q-16 4-24 16z" fill="#F07B2C"/><path d="M42-34q2 6-5 8l-4-6q4-3 9-2z" fill="#fff"/><rect x="-6" y="-10" width="6" height="10" rx="3" fill="#B4521A"/><rect x="12" y="-10" width="6" height="10" rx="3" fill="#B4521A"/><ellipse cx="4" cy="-15" rx="20" ry="11" fill="#F07B2C"/><circle cx="-16" cy="-32" r="13" fill="#F07B2C"/><path d="M-27-38v-16l10 8zM-5-38v-16l-10 8z" fill="#F07B2C"/><path d="M-27-30q-10 2-12 2q6 9 18 4z" fill="#fff"/><circle cx="-38" cy="-28" r="2.5" fill="${K}"/>${e(-21,-35,2.5)}${e(-11,-35,2.5)}`,
+pig:()=>`<path d="M26-18q8-2 6 4q-3 3-5-1" stroke="#E88AA0" stroke-width="2" fill="none"/><rect x="-8" y="-10" width="7" height="10" rx="3" fill="#F18BA2"/><rect x="14" y="-10" width="7" height="10" rx="3" fill="#F18BA2"/><ellipse cx="6" cy="-16" rx="22" ry="14" fill="#F7A9BC"/><circle cx="-14" cy="-28" r="13" fill="#F7A9BC"/><path d="M-24-36l-2-10 8 5zM-6-38l2-10-8 4z" fill="#F18BA2"/><ellipse cx="-24" cy="-25" rx="5" ry="6" fill="#F18BA2"/><circle cx="-25" cy="-27" r="1.2" fill="${K}"/><circle cx="-25" cy="-23" r="1.2" fill="${K}"/>${e(-17,-32,2.5)}${e(-9,-32,2.5)}`,
+hen:()=>`<path d="M-4 0v-8M6 0v-8" stroke="#F08A1C" stroke-width="3"/><path d="M20-18q12-14 6-26q-8 8-14 16z" fill="#F4EFE8"/><ellipse cx="4" cy="-18" rx="19" ry="15" fill="#fff" stroke="#E6DFD3"/><circle cx="-10" cy="-36" r="10" fill="#fff" stroke="#E6DFD3"/><path d="M-16-44q2-8 6-4q2-6 6 0q4-2 3 4z" fill="#E5373C"/><path d="M-19-36l-7 2 7 3z" fill="#F0A020"/><path d="M-18-31q-2 6 2 6" fill="#E5373C"/>${e(-12,-38,2.2)}`,
+chick:()=>`<path d="M-3 0v-5M3 0v-5" stroke="#F08A1C" stroke-width="2"/><circle cy="-13" r="11" fill="#FFE04A"/><path d="M-10-14l-6 2 6 3z" fill="#F08A1C"/><path d="M0-12q5 6 9-1" fill="#F2C81E"/>${e(-4,-16,2)}<path d="M0-24q2-6 4-1" stroke="#F2C81E" stroke-width="2" fill="none"/>`,
+owl:()=>`<path d="M-14-38l-4-10 10 6zM14-38l4-10-10 6z" fill="#7A4E2D"/><ellipse cy="-22" rx="16" ry="22" fill="#8B5E3C"/><ellipse cy="-14" rx="10" ry="12" fill="#E0C29A"/><circle cx="-7" cy="-30" r="7" fill="#fff"/><circle cx="7" cy="-30" r="7" fill="#fff"/>${e(-7,-30,3.5)}${e(7,-30,3.5)}<path d="M-3-23l3 5 3-5z" fill="#F0A020"/>`,
+turtle:()=>`<circle cx="-30" cy="-12" r="8" fill="#8BCB6A"/>${e(-33,-14,2)}<rect x="-20" y="-8" width="8" height="8" rx="3" fill="#8BCB6A"/><rect x="12" y="-8" width="8" height="8" rx="3" fill="#8BCB6A"/><path d="M-26-6a26 24 0 0 1 52 0z" fill="#3E8E5A"/><path d="M-12-6l4-12h16l4 12M-8-18l-6-6M8-18l6-6" stroke="#2C6B42" stroke-width="2" fill="none"/>`,
+rabbit:()=>`<circle cx="24" cy="-16" r="6" fill="#fff"/><ellipse cx="4" cy="-14" rx="20" ry="14" fill="#E8E1DA"/><ellipse cx="-14" cy="-56" rx="5" ry="16" fill="#E8E1DA"/><ellipse cx="-4" cy="-56" rx="5" ry="16" fill="#E8E1DA"/><ellipse cx="-14" cy="-56" rx="2" ry="10" fill="#F7A9BC"/><ellipse cx="-4" cy="-56" rx="2" ry="10" fill="#F7A9BC"/><circle cx="-12" cy="-32" r="12" fill="#E8E1DA"/>${e(-16,-34,2.5)}<circle cx="-23" cy="-29" r="2" fill="#F18BA2"/>`,
+penguin:()=>`<path d="M-10 0h8l-4-5zM2 0h8l-4-5z" fill="#F08A1C"/><ellipse cy="-24" rx="18" ry="24" fill="#2A2838"/><ellipse cy="-20" rx="12" ry="18" fill="#fff"/><path d="M-17-30q-10 10-6 18M17-30q10 10 6 18" stroke="#2A2838" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="-5" cy="-36" r="3" fill="#fff"/><circle cx="5" cy="-36" r="3" fill="#fff"/>${e(-5,-36,1.8)}${e(5,-36,1.8)}<path d="M-3-31h6l-3 5z" fill="#F08A1C"/>`,
+whale:()=>`<path d="M-60-20q0-30 50-30q40 0 50 22q8-12 20-14q-4 14-10 22q8 8 10 20q-14-2-22-12q-20 12-58 12q-40 0-40-20z" fill="#3D7CC9"/><path d="M-58-14q20 14 70 6" stroke="#9CC4EE" stroke-width="5" fill="none"/>${e(-38,-30,3)}<path d="M-30-56q0-10-8-14M-30-56q0-10 8-14" stroke="#9CD8F5" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+boy:()=>person("#F2C29B","#5A3A22","#4C7DFF","#2F3E64"),
+girl:()=>person("#C98E68","#2E1E14","#E5373C","#C98E68",26,1),
+mom:()=>`<g transform="scale(1.3)">${person("#F2C29B","#8A4B22","#22B573","#2F3E64",28)}</g>`,
+dad:()=>`<g transform="scale(1.32)">${person("#D9A77E","#3A2618","#F08A1C","#4A4A58")}</g>`,
+gran:()=>`<g transform="scale(1.25)">${person("#F2C29B","#D6D3DC","#8E6BD8","#C9A0E8",14,1)}<circle cx="-4" cy="-56" r="4" fill="none" stroke="${K}"/><circle cx="4" cy="-56" r="4" fill="none" stroke="${K}"/></g>`,
+astro:()=>`<rect x="-12" y="-46" width="24" height="26" rx="6" fill="#C9CED8"/><rect x="-9" y="-20" width="8" height="20" rx="3" fill="#F2F4F8"/><rect x="1" y="-20" width="8" height="20" rx="3" fill="#F2F4F8"/><rect x="-14" y="-46" width="28" height="30" rx="9" fill="#F2F4F8"/><rect x="-21" y="-44" width="8" height="22" rx="4" fill="#F2F4F8"/><rect x="13" y="-44" width="8" height="22" rx="4" fill="#F2F4F8"/><circle cy="-60" r="15" fill="#F2F4F8"/><ellipse cy="-60" rx="10" ry="8" fill="#F2B84B"/><rect x="-6" y="-38" width="12" height="8" rx="2" fill="#4C7DFF"/>`,
+sun:()=>`<g stroke="#FFC928" stroke-width="4" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<line x1="0" y1="-24" x2="0" y2="-31" transform="rotate(${a})"/>`).join("")}</g><circle r="19" fill="#FFC928"/>`,
+moon:()=>`<path d="M4-20A20 20 0 1 0 4 20A11 20 0 1 1 4-20z" fill="#FFE9A8"/>`,
+star:()=>`<polygon points="0,-9 2.6,-3 9,-3 4,1.5 6,8 0,4 -6,8 -4,1.5 -9,-3 -2.6,-3" fill="#FFE066"/>`,
+cloud:()=>`<g fill="#fff"><circle cx="-18" r="12"/><circle cx="0" cy="-8" r="16"/><circle cx="18" r="12"/><rect x="-30" y="0" width="60" height="12" rx="6"/></g>`,
+planet:()=>`<circle r="20" fill="#5BBF6A"/><path d="M-8-12q10 4 4 12M6 6q6-2 8 4" stroke="#3E9A4E" stroke-width="4" fill="none"/><ellipse rx="34" ry="8" fill="none" stroke="#FFB547" stroke-width="4" transform="rotate(-15)"/>`,
+earth:()=>`<circle r="16" fill="#3D7CC9"/><path d="M-10-8q6-6 10 0q-2 6-8 4zM4 4q8-2 8 6q-6 2-8-6z" fill="#5BBF6A"/>`,
+tree:()=>`<rect x="-7" y="-42" width="14" height="42" fill="#8B5E3C"/><circle cy="-64" r="26" fill="#3FA34D"/><circle cx="-18" cy="-50" r="18" fill="#3FA34D"/><circle cx="18" cy="-50" r="18" fill="#3FA34D"/><circle cx="-8" cy="-70" r="8" fill="#5CBE5F"/>`,
+house:()=>`<rect x="-40" y="-60" width="80" height="60" fill="#F6D7A7"/><path d="M-48-58L0-96l48 38z" fill="#D9534F"/><rect x="-10" y="-30" width="20" height="30" rx="2" fill="#8B5E3C"/><rect x="16" y="-48" width="16" height="14" fill="#9ED8F0" stroke="#fff" stroke-width="2"/><rect x="-32" y="-48" width="16" height="14" fill="#9ED8F0" stroke="#fff" stroke-width="2"/>`,
+ball:()=>`<circle cy="-10" r="10" fill="#E5373C"/><path d="M-10-10q10-6 20 0" stroke="#fff" stroke-width="3" fill="none"/>`,
+bus:()=>`<rect x="-52" y="-46" width="104" height="38" rx="9" fill="#FFC928"/>${[-40,-16,8].map(x=>`<rect x="${x}" y="-40" width="18" height="14" rx="3" fill="#9ED8F0"/>`).join("")}<rect x="32" y="-40" width="14" height="30" rx="2" fill="#9ED8F0"/><rect x="-52" y="-20" width="104" height="4" fill="#2A2838"/><circle cx="-30" cy="-8" r="9" fill="${K}"/><circle cx="30" cy="-8" r="9" fill="${K}"/><circle cx="-30" cy="-8" r="3" fill="#bbb"/><circle cx="30" cy="-8" r="3" fill="#bbb"/>`,
+car:()=>`<path d="M-44-12v-14q0-6 8-8l10-14h40l12 14q18 2 18 10v12z" fill="#E5373C"/><path d="M-22-34l7-10h12v10zM3-34v-10h10l8 10z" fill="#9ED8F0"/><circle cx="-26" cy="-8" r="9" fill="${K}"/><circle cx="24" cy="-8" r="9" fill="${K}"/><circle cx="-26" cy="-8" r="3" fill="#bbb"/><circle cx="24" cy="-8" r="3" fill="#bbb"/>`,
+boat:()=>`<line x1="0" y1="-22" x2="0" y2="-74" stroke="#8B5E3C" stroke-width="3"/><path d="M3-72v44h34z" fill="#fff"/><path d="M-50-22h100l-14 22h-72z" fill="#D9534F"/><path d="M-46-16h92" stroke="#fff" stroke-width="3"/>`,
+ship:()=>`<rect x="6" y="-62" width="12" height="22" fill="#E5373C"/><rect x="-30" y="-44" width="50" height="22" rx="3" fill="#fff"/>${[-24,-12,0].map(x=>`<circle cx="${x+4}" cy="-34" r="3" fill="#4C7DFF"/>`).join("")}<path d="M-60-24h120l-16 24h-88z" fill="#2F3E64"/>`,
+kite:()=>`<path d="M0 22q-8 12 0 22q8 10 0 22" stroke="#7A7489" stroke-width="1.5" fill="none"/><path d="M0-20L14 0 0 22-14 0z" fill="#E5373C"/><path d="M0-20L14 0H-14z" fill="#fff" opacity=".9"/><path d="M0-20v42" stroke="#B4232A" stroke-width="1.5"/>`,
+cake:()=>`<rect x="-26" y="-30" width="52" height="30" rx="5" fill="#F7A9BC"/><path d="M-26-26q6 8 13 0q6 8 13 0q6 8 13 0q6 8 13 0v-4h-52z" fill="#fff"/>${[-18,-9,0,9,18].map(x=>`<rect x="${x-1.5}" y="-42" width="3" height="12" fill="#4C7DFF"/><path d="M${x}-48q3 3 0 6q-3-3 0-6z" fill="#FFB547"/>`).join("")}`,
+hat:()=>`<ellipse cy="-4" rx="24" ry="5" fill="#C42A30"/><path d="M-15-4q0-24 15-24q15 0 15 24z" fill="#E5373C"/><rect x="-15" y="-11" width="30" height="5" fill="#8E1C22"/>`,
+bed:()=>`<rect x="-56" y="-48" width="9" height="48" rx="3" fill="#8B5E3C"/><rect x="47" y="-34" width="9" height="34" rx="3" fill="#8B5E3C"/><rect x="-50" y="-24" width="100" height="14" fill="#8B5E3C"/><rect x="-48" y="-32" width="96" height="10" rx="3" fill="#fff"/><rect x="-18" y="-34" width="66" height="16" rx="5" fill="#4C7DFF"/><ellipse cx="-34" cy="-34" rx="12" ry="6" fill="#fff" stroke="#E6DFD3"/>`,
+box:()=>`<rect x="-22" y="-36" width="44" height="36" fill="#C8955E"/><path d="M-22-36l-8-10h22l8 10M22-36l8-10H8l-8 10" fill="#B07D48"/><path d="M-8-20h16" stroke="#8B5E3C" stroke-width="3"/>`,
+log:()=>`<rect x="-40" y="-16" width="80" height="16" rx="8" fill="#8B5E3C"/><ellipse cx="40" cy="-8" rx="6" ry="8" fill="#D2A06A"/><path d="M-26-10h20M0-6h18" stroke="#6E4628" stroke-width="2"/>`,
+flower:()=>`<path d="M0 0v-30" stroke="#3FA34D" stroke-width="3"/><path d="M0-12q-10-8-14 0q8 4 14 0z" fill="#3FA34D"/>${[0,72,144,216,288].map(a=>`<circle cx="0" cy="-8" r="6" fill="#F27CA6" transform="translate(0 -34) rotate(${a})"/>`).join("")}<circle cy="-34" r="5" fill="#FFC928"/>`,
+sunflower:()=>`<path d="M0 0v-30" stroke="#3FA34D" stroke-width="3"/><path d="M0-12q-12-8-16 0q8 4 16 0zM0-18q12-8 16 0q-8 4-16 0z" fill="#3FA34D"/>${[0,40,80,120,160,200,240,280,320].map(a=>`<ellipse cx="0" cy="-9" rx="3.5" ry="6" fill="#FFC928" transform="translate(0 -36) rotate(${a})"/>`).join("")}<circle cy="-36" r="6" fill="#7A4E2D"/>`,
+sprout:()=>`<path d="M0 0v-16" stroke="#3FA34D" stroke-width="3"/><path d="M0-14q-12-8-14 0q8 4 14 0zM0-14q12-10 14-2q-8 4-14 2z" fill="#5CBE5F"/>`,
+egg:()=>`<ellipse cy="-10" rx="8" ry="10" fill="#FFF6E8" stroke="#E6D3B8"/>`,
+rock:()=>`<path d="M-24 0q-4-18 8-24q12-8 24 0q14 6 16 24z" fill="#9A97A0"/><path d="M-8-16q6-4 12 0" stroke="#B9B6BF" stroke-width="3" fill="none"/>`,
+snowman:()=>`<g fill="#fff" stroke="#D6DEE8" stroke-width="1.5"><circle cy="-18" r="18"/><circle cy="-46" r="13"/><circle cy="-68" r="10"/></g><rect x="-8" y="-92" width="16" height="14" fill="${K}"/><rect x="-12" y="-79" width="24" height="3" fill="${K}"/>${e(-4,-70,1.8)}${e(4,-70,1.8)}<path d="M0-67l10 2-10 2z" fill="#F08A1C"/><circle cy="-46" r="2" fill="${K}"/><circle cy="-38" r="2" fill="${K}"/>`,
+shell:()=>`<path d="M0 0L-16-8q-2-18 16-20q18 2 16 20z" fill="#F7B6C6"/><path d="M0 0l-8-24M0 0v-27M0 0l8-24" stroke="#E88AA0" stroke-width="2"/>`,
+cup:()=>`<path d="M10-18q10 0 10 6q0 6-10 6" stroke="#4C7DFF" stroke-width="3" fill="none"/><path d="M-10-24h20l-3 24h-14z" fill="#fff" stroke="#4C7DFF" stroke-width="2"/>`,
+bowl:()=>`<path d="M-26-22h52q-2 22-26 22q-24 0-26-22z" fill="#4C7DFF"/><ellipse cy="-22" rx="26" ry="5" fill="#F6E3C4"/><path d="M8-24l14-22" stroke="#8B5E3C" stroke-width="3"/>`,
+bug:()=>`<circle cx="-11" cy="-10" r="6" fill="${K}"/><path d="M-6-4a10 10 0 0 1 20 0z" fill="#E5373C" transform="scale(1.4) translate(-2 0)"/><circle cx="2" cy="-10" r="2" fill="${K}"/><circle cx="10" cy="-8" r="2" fill="${K}"/><circle cx="6" cy="-14" r="2" fill="${K}"/>`,
+bike:()=>`<g fill="none" stroke="${K}" stroke-width="3"><circle cx="-24" cy="-14" r="13"/><circle cx="24" cy="-14" r="13"/></g><path d="M-24-14l14-20h24l10 20M-10-34L4-14h20M14-34l-4-8h-6" stroke="#E5373C" stroke-width="3.5" fill="none" stroke-linejoin="round"/>`,
+sled:()=>`<path d="M-30 0h56q8 0 8-8" stroke="#7A7489" stroke-width="3" fill="none"/><rect x="-28" y="-12" width="54" height="8" rx="3" fill="#D9534F"/><path d="M-22-4v4M16-4v4" stroke="#7A7489" stroke-width="3"/>`,
+tent:()=>`<path d="M-44 0L0-56 44 0z" fill="#F08A1C"/><path d="M-12 0L0-32 12 0z" fill="#B85E10"/><path d="M0-56v-8" stroke="#7A7489" stroke-width="2"/>`,
+fire:()=>`<path d="M-20-4l40-8M-20-12l40 8" stroke="#8B5E3C" stroke-width="7" stroke-linecap="round"/><path d="M0-14q-18-10-6-34q2 12 10 8q-2-10 6-18q10 22-10 44z" fill="#FF8A3D"/><path d="M0-14q-8-6-2-18q4 6 6 2q4 10-4 16z" fill="#FFE066"/>`,
+rocket:()=>`<path d="M-6 8q6 18 12 0z" fill="#FFB547"/><path d="M-12 4l-12 8 4-20zM12 4l12 8-4-20z" fill="#E5373C"/><path d="M-12 6v-34q0-22 12-34q12 12 12 34v34z" fill="#F2F4F8"/><path d="M-11-40q3-14 11-22q8 8 11 22z" fill="#E5373C"/><circle cy="-20" r="6" fill="#9ED8F0" stroke="#4C7DFF" stroke-width="2"/>`,
+grapes:()=>`<path d="M0-40q-6-8-2-14M0-40q10-6 18-2" stroke="#3E8E5A" stroke-width="3" fill="none"/><g fill="#8E4FC9">${[[-8,-34],[0,-34],[8,-34],[-4,-26],[4,-26],[-8,-18],[0,-18],[8,-18],[-4,-10],[4,-10],[0,-2]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5"/>`).join("")}</g>`,
+puddle:()=>`<ellipse cy="-4" rx="34" ry="7" fill="#7FB7E8"/><ellipse cx="-8" cy="-6" rx="10" ry="2" fill="#B9DBF7"/>`,
+mud:()=>`<ellipse cy="-4" rx="62" ry="12" fill="#8A5A35"/><ellipse cx="-20" cy="-8" rx="10" ry="3" fill="#A06E46"/>`,
+stick:()=>`<path d="M-24 6L24-6M8-2l6-10" stroke="#8B5E3C" stroke-width="4" stroke-linecap="round"/>`,
+map:()=>`<path d="M-30-40l20 4 20-4 20 4v40l-20-4-20 4-20-4z" fill="#F4E2B8" stroke="#C8A15E" stroke-width="2"/><path d="M-24-28q10 10 4 18q10-2 16 6q8-4 16 2" stroke="#8B5E3C" stroke-width="2" stroke-dasharray="3 3" fill="none"/><path d="M14-10l8 8M22-10l-8 8" stroke="#E5373C" stroke-width="3"/>`,
+chest:()=>`<rect x="-28" y="-26" width="56" height="26" fill="#8B5E3C"/><path d="M-28-26q0-16 28-16q28 0 28 16z" fill="#A06E46"/><rect x="-28" y="-28" width="56" height="5" fill="#E2B21C"/><rect x="-5" y="-24" width="10" height="10" rx="2" fill="#E2B21C"/>`,
+robot:()=>`<rect x="-14" y="-14" width="8" height="14" fill="#7A8494"/><rect x="6" y="-14" width="8" height="14" fill="#7A8494"/><rect x="-20" y="-46" width="40" height="34" rx="5" fill="#9AA6B8"/><rect x="-30" y="-42" width="10" height="6" fill="#7A8494"/><rect x="20" y="-42" width="10" height="6" fill="#7A8494"/><rect x="-16" y="-74" width="32" height="26" rx="5" fill="#B9C3D2"/><path d="M0-74v-10" stroke="#7A8494" stroke-width="3"/><circle cy="-86" r="4" fill="#E5373C"/><circle cx="-7" cy="-62" r="5" fill="#FFE066"/><circle cx="7" cy="-62" r="5" fill="#FFE066"/><rect x="-8" y="-54" width="16" height="3" fill="#5A6474"/><circle cx="-8" cy="-32" r="3" fill="#E5373C"/><circle cx="2" cy="-32" r="3" fill="#22B573"/>`,
+jar:()=>`<rect x="-18" y="-40" width="36" height="40" rx="8" fill="#DDF1FB" stroke="#9ED8F0" stroke-width="2"/><rect x="-14" y="-48" width="28" height="9" rx="3" fill="#E5373C"/>`,
+cookie:()=>`<circle cy="-12" r="12" fill="#D9A55E"/><circle cx="-4" cy="-15" r="2" fill="#5A3A22"/><circle cx="4" cy="-9" r="2" fill="#5A3A22"/><circle cx="5" cy="-17" r="1.6" fill="#5A3A22"/>`
+};
+const NAME={astro:"astronaut",jar:"cookie jar",mom:"mom",dad:"dad",gran:"grandma",sprout:"sprout",ship:"ship",boat:"boat"};
+const HOPLESS=new Set(["house","tree","tent","bed","mud","puddle","ship","whale","bus","car","log"]);
+const FLOAT=new Set(["bee","bird","kite","cloud","star","fish","planet","earth","rocket","moon"]);
+const sky=(c1,c2)=>`<defs><linearGradient id="g${c1.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="400" height="240" fill="url(#g${c1.slice(1)})"/>`;
+const hills=(a,b)=>`<path d="M0 182q100-26 200-6t200-10v74H0z" fill="${a}"/><path d="M0 200q120-14 230 0t170-4v44H0z" fill="${b}"/>`;
+const dots=(n,c,seed=7)=>{let s="",r=seed;for(let i=0;i<n;i++){r=(r*9301+49297)%233280;const x=r/233280*400;r=(r*9301+49297)%233280;const y=r/233280*150;s+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${i%3?1:1.6}" fill="${c}"/>`}return s};
+const BG={
+day:sky("#9FD8FF","#DDF3FF")+hills("#8BCF6A","#6FBF4F"),
+night:sky("#1B2350","#36407A")+dots(26,"#FFF6C8")+hills("#2F5A3A","#264A30"),
+pond:sky("#9FD8FF","#DDF3FF")+hills("#8BCF6A","#6FBF4F")+`<ellipse cx="200" cy="212" rx="180" ry="24" fill="#6EC1F0"/><path d="M60 212q20-4 40 0M250 218q20-4 40 0" stroke="#B9E3FA" stroke-width="3" fill="none"/>`,
+woods:sky("#B8E4FF","#E4F6FF")+`<g fill="#5FAF5A">${[30,90,150,250,320,380].map((x,i)=>`<circle cx="${x}" cy="${130+(i%2)*14}" r="${36+(i%3)*6}"/>`).join("")}</g>`+hills("#7FC45E","#68B64A"),
+sea:sky("#9FD8FF","#E3F5FF")+`<rect y="168" width="400" height="72" fill="#4FA6E0"/><path d="M0 172q25-8 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0" stroke="#A5D6F6" stroke-width="4" fill="none"/>`,
+ice:sky("#B5DCFF","#E9F5FF")+`<rect y="170" width="400" height="70" fill="#4FA6E0"/><path d="M0 164h210l-14 22 14 54H0z" fill="#F4FAFF"/><path d="M0 164h210" stroke="#CFE4F5" stroke-width="4"/>`,
+under:sky("#3FA0DC","#1D5E9C")+`<path d="M0 212q100-14 200 0t200 0v28H0z" fill="#E8D29A"/>`+[[60,120],[90,80],[330,150],[350,100]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="none" stroke="#BDE3FA" stroke-width="2"/>`).join("")+`<path d="M40 212q-8-30 4-50M54 212q8-24-2-44M360 212q-6-30 6-46" stroke="#3E9A4E" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+beach:sky("#9FD8FF","#E3F5FF")+`<rect y="150" width="400" height="40" fill="#4FA6E0"/><path d="M0 186q200-20 400 0v54H0z" fill="#F4D9A0"/>`,
+room:`<rect width="400" height="240" fill="#FFE3C2"/><rect y="200" width="400" height="40" fill="#D9A46C"/><rect y="196" width="400" height="6" fill="#C08A52"/><rect x="40" y="40" width="80" height="70" rx="4" fill="#BFE6FF" stroke="#fff" stroke-width="6"/><path d="M80 40v70M40 75h80" stroke="#fff" stroke-width="4"/><rect x="270" y="50" width="60" height="44" rx="3" fill="#F7A9BC" stroke="#fff" stroke-width="5"/>`,
+nightroom:`<rect width="400" height="240" fill="#3A3360"/><rect y="200" width="400" height="40" fill="#5A4A3A"/><rect x="40" y="40" width="80" height="70" rx="4" fill="#1B2350" stroke="#7A72A8" stroke-width="6"/><path d="M80 40v70M40 75h80" stroke="#7A72A8" stroke-width="4"/>`,
+snow:sky("#CFE6FF","#EEF6FF")+hills("#F4F8FD","#FFFFFF")+dots(30,"#fff",3),
+rain:sky("#8E9BAD","#C4CDD8")+hills("#7FAE60","#6A9C4C")+`<g stroke="#E2ECF7" stroke-width="2" stroke-linecap="round">${Array.from({length:34},(_,i)=>{const x=(i*53)%400,y=(i*37)%170;return`<line x1="${x}" y1="${y}" x2="${x-5}" y2="${y+12}"/>`}).join("")}</g>`,
+storm:sky("#3E4656","#6B7486")+`<rect y="168" width="400" height="72" fill="#2E5E86"/><path d="M0 176q25-16 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0" stroke="#D8E6F2" stroke-width="5" fill="none"/><g stroke="#C9D4E2" stroke-width="2">${Array.from({length:30},(_,i)=>{const x=(i*61)%400,y=(i*29)%160;return`<line x1="${x}" y1="${y}" x2="${x-8}" y2="${y+14}"/>`}).join("")}</g>`,
+space:`<rect width="400" height="240" fill="#141633"/>`+dots(50,"#FFF6C8",11),
+moonland:`<rect width="400" height="240" fill="#0E1024"/>`+dots(40,"#FFF6C8",5)+`<path d="M0 180q100-14 200 0t200-6v66H0z" fill="#A9A6B0"/><ellipse cx="90" cy="214" rx="26" ry="6" fill="#8D8A94"/><ellipse cx="320" cy="222" rx="18" ry="4" fill="#8D8A94"/>`
+};
+let sid=0;
+function scene(pg,live){
+  const[,bg,items]=pg;sid++;
+  let s=`<svg class="pic" viewBox="0 0 400 240" role="img" aria-label="Story picture"><g>${BG[bg]||BG.day}</g>`;
+  for(const it of items.split(";")){
+    const[n,x,y,sc="1",f]=it.trim().split(/\s+/);const k=+sc;if(!O[n])continue;
+    s+=`<g class="it${FLOAT.has(n)?" fl":""}" data-n="${n}" transform="translate(${x} ${y}) scale(${f?-k:k} ${k})"><g class="in">${O[n]()}</g></g>`;
+  }
+  return s+"</svg>";
+}
+
+const RED=new Set(["were","does","some","good","there","done","her","here","under","down","onto","people","saw","both","should","could","would","over","love","live","out","day","too","eye","eyes","all","again","boy","girl","sign"]);
+const LEVELS=["Short words","Short sentences","Two sentences","Magic e words","Bigger words","Talking parts","Longer stories","Chapter style"];
+const S=[
+{t:"A Red Hat",l:1,p:[
+[`A cat sat.`,"day","tree 70 205 1;cat 210 205 1.4","cat"],
+[`The cat saw a hat.`,"day","cat 150 205 1.3;hat 280 205 1.3","hat"],
+[`The hat is red.`,"day","hat 200 200 2.2;cat 320 205 .9"],
+[`The hat is on the cat!`,"day","cat 200 205 1.4;hat 181 150 1"],
+[`The cat had a nap.`,"room","bed 200 210 1.4;cat 215 170 1;hat 340 205 .9","bed"]]},
+{t:"Run, Dog, Run",l:1,p:[
+[`I see a dog.`,"day","dog 200 205 1.5","dog"],
+[`The dog can run.`,"day","tree 330 205;dog 160 205 1.5"],
+[`The dog saw a ball.`,"day","dog 130 205 1.4;ball 290 205 1.4","ball"],
+[`The dog got the ball.`,"day","dog 210 205 1.5;ball 176 172 .9"],
+[`Good dog!`,"day","boy 130 205 1.3;dog 250 205 1.4;ball 330 205 1","boy"]]},
+{t:"Frog on a Log",l:1,p:[
+[`A frog is on a log.`,"pond","log 200 200 1.5;frog 200 176 1.2","log"],
+[`The frog saw a bug.`,"pond","log 140 200 1.3;frog 140 180 1.1;bug 290 110 1.4","bug"],
+[`Hop, frog, hop!`,"pond","log 120 200 1.2;frog 240 120 1.3","frog"],
+[`The frog got the bug. Yum!`,"pond","frog 200 200 1.4"],
+[`The frog had fun in the sun.`,"pond","sun 330 50 1.2;log 180 200 1.3;frog 180 180 1.2","sun"]]},
+{t:"Where Is Pig?",l:2,p:[
+[`Hen can not see Pig. Where is Pig?`,"day","house 300 205 1.1;hen 140 205 1.4","hen"],
+[`Is Pig under the bed? No.`,"room","bed 190 212 1.5;hen 340 205 1.1","bed"],
+[`Is Pig in the box? No, Pig is not there.`,"room","box 180 210 1.6;hen 320 205 1.1","box"],
+[`Is Pig down in the mud? Yes! Here is Pig.`,"day","mud 200 212 1.5;pig 200 205 1.4;hen 340 205 1","pig"],
+[`Pig is all mud. Now Hen is muddy too!`,"day","mud 200 212 1.5;pig 170 205 1.3;hen 270 205 1.2"]]},
+{t:"Out in the Rain",l:2,p:[
+[`It is a wet day. Drip, drip, drip.`,"rain","tree 320 205 1.2;house 110 205 .9","tree"],
+[`The boy and the girl go out.`,"rain","boy 160 205 1.3;girl 240 205 1.3","girl"],
+[`They jump in all the puddles. Splash!`,"rain","puddle 200 212 1.6;boy 170 190 1.2;girl 250 205 1.2","puddle"],
+[`Then the sun comes out.`,"day","sun 330 55 1.3;boy 160 205 1.2;girl 240 205 1.2","sun"],
+[`We are wet, but it was a good day!`,"day","sun 330 55 1;puddle 200 212 1.4;boy 160 205 1.2;girl 240 205 1.2"]]},
+{t:"Up and Down",l:2,p:[
+[`A bee sat on a pink flower.`,"day","flower 200 205 1.8;bee 205 130 .9","flower"],
+[`Up, up, up went the bee.`,"day","flower 200 205 1.4;bee 230 60 1.1","bee"],
+[`Then down, down, down it went.`,"day","flower 120 205 1.4;flower 280 205 1.4;bee 200 165 1.1"],
+[`The bee saw some more flowers. Can you see the bee?`,"day","flower 90 205 1.3;flower 160 205 1.5;flower 240 205 1.3;flower 320 205 1.5;bee 280 110 .9","bee"],
+[`The bee does love flowers!`,"day","flower 150 205 1.6;flower 250 205 1.6;bee 200 100 1.2;sun 345 50 .9"]]},
+{t:"The Ship and the Fish",l:3,p:[
+[`Jack and Tess went out on a ship. The ship was red.`,"sea","boy 160 165 .8;girl 188 165 .8;boat 200 180 1.4","boat"],
+[`Jack had a net. He wished he could catch a fish.`,"sea","boy 160 165 .8;girl 188 165 .8;boat 200 180 1.4;fish 330 222 .9"],
+[`Splash! A fish jumped up next to the ship.`,"sea","boy 160 165 .8;girl 188 165 .8;boat 200 180 1.4;fish 320 120 1.2","fish"],
+[`Tess said, "Shh! Do not scare it." The fish did a flip.`,"sea","boy 160 165 .8;girl 188 165 .8;boat 200 180 1.4;fish 315 105 1.2 f"],
+[`Then the fish swam off with a swish. Jack and Tess will be back.`,"sea","boy 110 165 .8;girl 138 165 .8;boat 150 180 1.4;fish 345 222 .8;sun 340 45 1","sun"]]},
+{t:"Chip the Chick",l:3,p:[
+[`Chip is a chick. Chip is small and soft.`,"day","chick 200 205 2","chick"],
+[`Chip wished to be big like Hen.`,"day","hen 140 205 1.6;chick 260 205 1.5","hen"],
+[`Chip got up on a rock. Now Chip was tall!`,"day","rock 210 205 1.6;chick 210 167 1.4;hen 90 205 1.3","rock"],
+[`Then Chip fell off the rock. Thump!`,"day","rock 240 205 1.6;chick 150 205 1.4"],
+[`Hen said, "You do not have to be big. I love you just as you are."`,"day","hen 160 205 1.6;chick 240 205 1.5;flower 330 205 1"]]},
+{t:"Snow Day",l:3,p:[
+[`When Sam got up, there was snow on the ground!`,"snow","house 200 200 1.3","house"],
+[`Sam got his sled. He went up the hill.`,"snow","boy 160 205 1.2;sled 230 205 1.3","sled"],
+[`Then whoosh! Down the hill he went, fast!`,"snow","boy 200 194 1.1;sled 200 205 1.3"],
+[`Sam and Dad made a snowman. It was big and fat.`,"snow","dad 100 205 1;boy 170 205 1.1;snowman 280 205 1.4","snowman"],
+[`The snowman got a carrot nose. Then Sam and Dad went in for hot cocoa.`,"snow","house 110 200 1;snowman 270 205 1.4;cup 340 205 1","cup"]]},
+{t:"Kate's Kite",l:4,p:[
+[`Kate made a kite. It was red and white.`,"day","girl 170 205 1.3;kite 270 130 1.3","kite"],
+[`She ran up to the top of the hill with her kite.`,"day","girl 150 205 1.2;kite 260 110 1"],
+[`The wind came, and the kite rose up in the sky.`,"day","girl 120 205 1.1;kite 280 60 1.1;cloud 100 50 1","cloud"],
+[`It went up so high that it was next to a bird!`,"day","kite 210 80 1.1;bird 300 60 1.3;cloud 90 60 1","bird"],
+[`Kate smiled. "Fly, kite, fly!" she said. "This is the best day."`,"day","girl 150 205 1.2;kite 280 70 1.1;sun 60 45 1"]]},
+{t:"A Cake for Mom",l:4,p:[
+[`Today is Mom's birthday. Mike and Jane will bake a cake.`,"room","boy 160 205 1.3;girl 240 205 1.3"],
+[`Mike gets the eggs. Jane gets some milk.`,"room","boy 110 205 1.2;egg 170 205 1.3;egg 192 205 1.3;cup 230 205 1.3;girl 290 205 1.2","egg"],
+[`They mix it in a big bowl. Then it bakes and bakes.`,"room","bowl 200 205 1.6;boy 110 205 1.2;girl 290 205 1.2","bowl"],
+[`At last the cake is done. It has five candles on top.`,"room","cake 200 205 1.9","cake"],
+[`"Here, Mom!" they both said. "We love you!" Mom gave them a big hug.`,"room","mom 110 205 1;cake 200 205 1.3;boy 270 205 1.1;girl 330 205 1.1","mom"]]},
+{t:"Ride to the Lake",l:4,p:[
+[`Pete likes to ride his bike. His dog Rex runs by his side.`,"day","boy 170 192 1;bike 180 205 1.3;dog 300 205 1.1","bike"],
+[`They go to the lake. Rex sees a duck.`,"pond","boy 70 205 1.1;dog 140 205 1.1;duck 280 205 1.2","duck"],
+[`Rex wants to chase the duck. But the duck swims away.`,"pond","dog 130 205 1.1;duck 330 205 1"],
+[`Pete throws a stick. Rex dives in the lake to get it.`,"pond","boy 70 205 1.1;stick 250 140 1;dog 220 210 1.1","stick"],
+[`Rex comes back and shakes. Now Pete is wet, too!`,"day","boy 160 205 1.2;dog 250 205 1.2;puddle 250 212 1"]]},
+{t:"The Moon Boat",l:5,p:[
+[`One night, Lee could not sleep. She looked out at the moon. It looked like a boat in the sky.`,"night","house 120 205 1.2;girl 240 205 1;moon 320 70 1.4","moon"],
+[`Lee dreamed she could sail in the moon boat. It floated past the stars. Her cat came too.`,"space","moon 200 120 2.6;girl 180 165 .8;cat 222 160 .6;star 60 50 1.2;star 340 60 1;star 330 200 1.3","cat"],
+[`They sailed by a green planet with a ring around it.`,"space","planet 280 100 2;moon 120 150 1.6;girl 110 160 .6","planet"],
+[`A rocket zoomed past them. The people in it waved. Lee waved back.`,"space","rocket 290 140 1.6;moon 110 150 1.6;girl 100 160 .6;star 200 40 1","rocket"],
+[`Then the sun came up. Lee was in her own bed. "What a good dream," she said.`,"room","bed 190 212 1.5;girl 330 205 1.1"]]},
+{t:"Dean's Seeds",l:5,p:[
+[`Dean planted three seeds in the dirt. He gave them water each day.`,"day","boy 140 205 1.3;mud 260 212 .6"],
+[`For a week, Dean did not see a thing. Would the seeds ever grow?`,"day","boy 140 205 1.3;mud 260 212 .6;cloud 300 50 1"],
+[`Then one morning, a tiny green sprout peeked out! Dean jumped for joy.`,"day","boy 130 185 1.3;mud 260 212 .6;sprout 260 207 1.5","sprout"],
+[`The sprout grew and grew. Soon it was even taller than Dean!`,"day","boy 130 205 1.2;sunflower 260 205 3.8"],
+[`It was a sunflower as big as a plate. The bees came to see it too.`,"day","sunflower 230 205 3.8;bee 320 70 1;bee 140 80 .9;boy 90 205 1.1","bee"]]},
+{t:"Owl Sees the Day",l:5,p:[
+[`Owl sleeps all day in her tree. When it gets dark, she wakes up.`,"night","tree 200 205 1.8;owl 205 118 .9;moon 330 50 1","owl"],
+[`One day, a loud beep woke Owl up. It was a big yellow bus.`,"day","tree 110 205 1.8;owl 115 118 .9;bus 290 205 1.3","bus"],
+[`Owl had never seen the day. The sky was blue, and the sun was so bright!`,"day","sun 320 50 1.4;tree 120 205 1.8;owl 125 118 .9","sun"],
+[`She saw kids play outside. A dog chased a ball. It was fun, but it was so loud!`,"day","tree 50 205 1.2;owl 55 150 .6;ball 110 205 1;dog 180 205 1;boy 250 205 1.1;girl 320 205 1.1","ball"],
+[`When the sun went down, Owl was happy again. Night is the best time for an owl.`,"night","tree 200 205 1.8;owl 205 118 .9;moon 330 50 1;star 60 40 1;star 110 70 .8"]]},
+{t:"Fox and the Grapes",l:6,p:[
+[`Fox was walking in the woods. He was very hungry. Then he spotted some grapes hanging from a vine.`,"woods","fox 140 205 1.4;grapes 290 90 1.4","grapes"],
+[`"Those grapes look good," said Fox. He jumped as high as he could. But he could not reach them.`,"woods","fox 260 150 1.4;grapes 290 70 1.4","fox"],
+[`He tried again and again. He jumped and jumped. The grapes were still too high.`,"woods","fox 240 185 1.3;grapes 290 70 1.4;rock 110 205 1"],
+[`At last Fox sat down. He was tired and grumpy. "I did not want those grapes," he said. "I bet they are sour!"`,"woods","fox 150 205 1.4;grapes 300 70 1.4"],
+[`But Fox did want them. Sometimes, when we can't have something, we pretend we don't want it.`,"woods","fox 120 205 1.3 f;grapes 300 70 1.4;bird 300 140 1","bird"]]},
+{t:"The Camping Trip",l:6,p:[
+[`Dad and Ben packed the car for a camping trip. They packed a tent, two sleeping bags, and lots of snacks.`,"day","dad 80 205 1;car 220 205 1.4;boy 340 205 1.1","car"],
+[`When they got to the woods, they set up the tent. Ben held the poles. "This is the best!" said Ben.`,"woods","tent 210 205 1.6;dad 90 205 1;boy 330 205 1.1","tent"],
+[`That night, they cooked hot dogs over the fire. Ben looked up. There were more stars than he could count.`,"night","fire 200 205 1.4;dad 100 205 1;boy 300 205 1.1;star 80 40 1;star 160 70 .8;star 260 40 1.2;star 340 80 .9","fire"],
+[`Then they heard a sound. Hoo, hoo! "What was that?" asked Ben. Dad pointed up. It was just an owl.`,"night","tree 300 205 1.8;owl 305 118 .9;dad 100 205 1;boy 170 205 1.1","owl"],
+[`Ben fell asleep in the tent, snug in his sleeping bag. He dreamed about owls and stars all night.`,"night","tent 200 205 1.6;moon 320 50 1;star 80 50 1;star 140 80 .8"]]},
+{t:"The Big Race",l:6,p:[
+[`Rabbit liked to brag. "I am the fastest in the whole forest," he said. "Nobody can beat me!"`,"woods","rabbit 200 205 1.6","rabbit"],
+[`"I will race you," said Turtle. All the animals laughed. Turtle was so slow!`,"woods","duck 60 205 .9;turtle 140 205 1.4;rabbit 260 205 1.3;fox 345 205 .9","turtle"],
+[`The race started. Rabbit zoomed ahead. "I have lots of time," he said, and he lay down for a nap under a tree.`,"woods","tree 260 205 1.5;rabbit 255 205 1.1"],
+[`Turtle kept going, step by step. He did not stop. He walked right past Rabbit, who was still snoring.`,"woods","tree 260 205 1.5;rabbit 255 205 1.1;turtle 150 205 1.2 f"],
+[`When Rabbit woke up, Turtle was at the finish line! The animals cheered. Slow and steady won the race.`,"day","fox 80 205 .9;turtle 200 205 1.4 f;duck 310 205 .9;pig 360 205 .7"]]},
+{t:"Penguin Wants to Fly",l:7,p:[
+[`Pip was a little penguin who lived on the ice. Every day he watched the birds fly over the sea. "I wish I could fly like that," he sighed.`,"ice","penguin 120 166 1.4;bird 280 70 1;bird 340 100 .8","penguin"],
+[`Pip flapped his wings as fast as he could. He jumped off a big pile of snow. Flop! He landed on his belly.`,"ice","rock 70 166 1.4;penguin 150 140 1.3"],
+[`His friend, Big Whale, came up for air. "Why are you so sad?" she asked. Pip told her that penguins can't fly.`,"ice","penguin 110 166 1.1;whale 300 214 1.3","whale"],
+[`"Come with me," said Whale. Pip dove into the water. He zipped and zoomed and twirled. He was faster than any fish!`,"under","penguin 180 140 1.3;fish 300 170 .9 f;fish 330 110 .7;whale 90 215 .9","fish"],
+[`"I can fly!" Pip shouted. "I fly under the water!" From that day on, Pip did not wish to be a bird. He loved being a penguin.`,"ice","penguin 120 166 1.4;whale 310 214 1.2;sun 340 45 1"]]},
+{t:"The Treasure Map",l:7,p:[
+[`Mia found an old map in the attic. It had a dotted line and a big red X. "A treasure map!" she said.`,"room","girl 140 205 1.3;map 270 170 1.7","map"],
+[`She showed the map to her brother, Leo. They followed the line out the back door and past the big oak tree.`,"day","house 70 200 .9;tree 210 205 1.5;girl 300 205 1.1;boy 350 205 1.1","tree"],
+[`The line went across the garden and over a little bridge. Then it stopped right by a gray rock.`,"day","flower 70 205 1.2;flower 110 205 1;rock 220 205 1.6;girl 320 205 1.1","rock"],
+[`They dug and dug with a shovel. Clunk! They hit something hard. It was an old wooden chest!`,"day","boy 90 205 1.1;mud 210 212 1;chest 210 205 1.6;girl 330 205 1.1","chest"],
+[`Inside were marbles, a toy car, and a note. It said, "Dad played here when he was a boy." Mia and Leo ran to show Dad.`,"day","chest 130 205 1.3;car 200 205 .6;dad 270 205 1;girl 325 205 1;boy 365 205 1","car"]]},
+{t:"Max Builds a Robot",l:7,p:[
+[`Max wanted a robot more than anything. But robots cost a lot of money. So Max decided to build one himself.`,"room","boy 140 205 1.3;box 260 205 1.3"],
+[`He gathered boxes, cans, bottle caps, and a lot of tape. He worked on it all afternoon.`,"room","boy 100 205 1.2;box 180 205 1;box 235 205 1.3;cup 300 205 1","box"],
+[`When he was done, the robot had a square head and two big yellow eyes. Max named it Bolt.`,"room","boy 110 205 1.2;robot 230 205 1.6","robot"],
+[`Bolt could not walk or talk. But Max did not care. He pushed Bolt around the house and made robot sounds. Beep, boop, beep!`,"room","boy 140 205 1.2;robot 230 205 1.4;dog 330 205 .9","dog"],
+[`That night, Max put Bolt next to his bed. "Good night, Bolt," he whispered. He was sure he saw Bolt's eyes blink.`,"nightroom","bed 180 212 1.4;robot 320 205 1.2"]]},
+{t:"The Missing Cookies",l:8,p:[
+[`On Saturday morning, Grandma baked a big batch of chocolate chip cookies. She put them in the cookie jar on the kitchen table to cool.`,"room","gran 110 205 1;jar 230 205 1.5","jar"],
+[`When Ava came into the kitchen after lunch, the jar was empty! Only a few crumbs were left on the table. "Who took the cookies?" she asked.`,"room","jar 200 205 1.5;girl 310 205 1.2","girl"],
+[`Ava decided to be a detective. She found more crumbs on the floor. They made a trail out of the kitchen and down the hall.`,"room","cookie 100 205 .6;cookie 160 205 .6;cookie 220 205 .6;girl 310 205 1.2","cookie"],
+[`The trail led to the dog's bed. There was Biscuit, fast asleep, with chocolate on his nose. Ava could not believe her eyes.`,"room","dog 190 205 1.5;cookie 260 205 .7;girl 340 205 1.1","dog"],
+[`Grandma laughed. "I guess Biscuit was hungry too," she said. "Chocolate is not good for dogs, so we will call the vet to check on him." Then they baked a new batch, and this time they put the jar up high.`,"room","gran 90 205 1;girl 180 205 1.1;dog 275 205 1.1;jar 350 205 1"]]},
+{t:"Trip to the Moon",l:8,p:[
+[`Long ago, people looked up at the moon and wondered what it was like. In 1969, three astronauts flew there in a rocket.`,"night","rocket 140 170 1.5;moon 310 70 1.5","rocket"],
+[`The rocket was as tall as a building. When it blasted off, it shook the ground and roared like thunder.`,"day","rocket 200 175 2.3;cloud 120 205 1.3;cloud 285 208 1.3","cloud"],
+[`The trip took three days. Inside the rocket, the astronauts floated around, because nothing was pulling them down.`,"space","rocket 200 140 1.8;earth 60 190 1;star 330 50 1;star 120 40 .8","earth"],
+[`Two of them walked on the moon. They bounced along in big puffy suits and left footprints in the gray dust.`,"moonland","astro 200 205 1.4;earth 320 50 1","astro"],
+[`They brought back moon rocks for scientists to study. Their footprints are still there today, because there is no wind on the moon to blow them away.`,"moonland","rock 120 205 1;rock 165 205 .7;astro 270 205 1.2;earth 330 50 1","rock"]]},
+{t:"The Brave Little Tugboat",l:8,p:[
+[`Tilly was the smallest tugboat in the harbor. The big ships teased her. "You are too little to help anyone," they said, and they honked their loud horns.`,"sea","boat 120 190 1;ship 285 196 2","boat"],
+[`One evening, a storm rolled in. The wind howled, and the waves crashed over the docks. Rain poured down.`,"storm","boat 200 190 1.2;cloud 100 50 1.4;cloud 290 40 1.6"],
+[`Out at sea, a huge ship had lost its power. It was drifting toward the rocks! None of the big boats could get close enough to help.`,"storm","rock 80 205 1.6;rock 130 210 1;ship 270 192 2","ship"],
+[`Tilly was small enough to slip between the waves. She chugged out, tied a strong rope to the ship, and pulled with all her might.`,"storm","boat 110 190 1.2;ship 280 192 2"],
+[`Slowly, Tilly pulled the ship safely into the harbor. The next morning, every ship honked for her. Being small, Tilly learned, can be a big help.`,"sea","boat 120 190 1.2;ship 285 196 2;sun 345 45 1","sun"]]}
+];
+const MAX=8,KEY="storytime-v1";
+const $=id=>document.getElementById(id);
+const blank=()=>({lvl:1,max:1,jr:0,hard:0,read:{},log:[]});
+let st=blank();
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&v.lvl)st=Object.assign(blank(),v)}catch(_){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){}};
+
+const synth=window.speechSynthesis;let voice=null;
+const pickVoice=()=>{try{const v=synth.getVoices().filter(v=>/^en/i.test(v.lang));voice=v.find(v=>/en-US/i.test(v.lang)&&/Samantha|Google|Natural/i.test(v.name))||v.find(v=>/en-US/i.test(v.lang))||v[0]||null}catch(_){}};
+if(synth){pickVoice();try{synth.addEventListener("voiceschanged",pickVoice)}catch(_){}}
+function speak(t,rate=.8,end){try{if(!synth)return;synth.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=rate;u.lang="en-US";if(voice)u.voice=voice;if(end)u.onend=end;synth.speak(u)}catch(_){}}
+
+function show(id){for(const s of document.querySelectorAll(".screen"))s.classList.toggle("on",s.id===id||(id==="home"&&s.id==="grownWrap"));window.scrollTo(0,0);try{synth&&synth.cancel()}catch(_){}}
+
+function pickNext(){
+  const at=S.map((s,i)=>i).filter(i=>S[i].l===st.lvl);
+  const un=at.filter(i=>!st.read[i]);if(un.length)return un[0];
+  const hd=at.filter(i=>st.read[i].r==="hard");if(hd.length)return hd[0];
+  return at.sort((a,b)=>st.read[a].last-st.read[b].last)[0];
+}
+const TAGS={easy:"Easy",right:"Just right",hard:"Hard"};
+function home(){
+  const n=pickNext(),s=S[n];
+  $("hBadge").textContent=`Level ${st.lvl}`;
+  $("hPic").innerHTML=scene(s.p[0]);
+  $("hTitle").textContent=s.t;
+  $("hInfo").textContent=`${LEVELS[s.l-1]} · ${s.p.length} pages`+(st.read[n]?" · read before":"");
+  $("hGo").onclick=()=>open(n);
+  $("path").innerHTML=LEVELS.map((_,i)=>`<div class="${i+1===st.lvl?"cur":i+1<=st.max?"dn":""}">${i+1}</div>`).join("");
+  const open_=S.map((s,i)=>i).filter(i=>S[i].l<=st.max);
+  $("shelf").innerHTML=open_.map(i=>{const r=st.read[i];return`<button class="bk" data-i="${i}">${scene(S[i].p[0])}<b>${S[i].t}</b><span>Level ${S[i].l}</span>${r?` <span class="tag t-${r.r}">${TAGS[r.r]}</span>`:""}</button>`}).join("");
+  const locked=S.length-open_.length;
+  $("lockline").textContent=locked?`${locked} more stories unlock as you level up.`:"You unlocked every story!";
+  $("gLvl").textContent=`Level ${st.lvl}`;
+  const fmt=d=>new Date(d).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+  $("gLog").innerHTML=st.log.length?st.log.slice(0,25).map(g=>`<tr><td>${fmt(g.d)}</td><td>${S[g.id].t} (L${g.l})</td><td>${TAGS[g.r]}</td><td>${g.h.length?g.h.join(", "):"none"}</td></tr>`).join(""):`<tr><td colspan="4">No stories read yet.</td></tr>`;
+  show("home");
+}
+$("shelf").addEventListener("click",e=>{const b=e.target.closest(".bk");if(b)open(+b.dataset.i)});
+
+let cur=null;
+function open(i){cur={id:i,pg:0,help:new Set(),found:new Set()};show("read");page()}
+function page(){
+  const s=S[cur.id],pg=s.p[cur.pg],big=s.l<=2?"clamp(30px,8vw,44px)":s.l<=4?"clamp(26px,6.5vw,36px)":s.l<=6?"clamp(22px,5.4vw,30px)":"clamp(20px,4.8vw,26px)";
+  $("rDots").innerHTML=s.p.map((_,i)=>`<i class="${i<=cur.pg?"on":""}"></i>`).join("");
+  $("rPic").innerHTML=scene(pg);
+  for(const g of $("rPic").querySelectorAll(".it")){try{const inn=g.querySelector(".in"),bb=inn.getBBox(),pd=6;const r=document.createElementNS("http://www.w3.org/2000/svg","rect");r.setAttribute("x",bb.x-pd);r.setAttribute("y",bb.y-pd);r.setAttribute("width",bb.width+2*pd);r.setAttribute("height",bb.height+2*pd);r.setAttribute("fill","#000");r.setAttribute("fill-opacity","0");r.setAttribute("pointer-events","all");inn.insertBefore(r,inn.firstChild)}catch(_){}}
+  const f=pg[3];
+  $("rFind").className="find"+(f&&cur.found.has(cur.pg)?" ok":"");
+  $("rFind").textContent=f?(cur.found.has(cur.pg)?`You found the ${NAME[f]||f}!`:`Can you find the ${NAME[f]||f}? Tap it.`):"Tap things in the picture.";
+  const tx=$("rText");tx.style.fontSize=big;
+  tx.innerHTML=pg[0].split(/(\s+)/).map(t=>{if(!t.trim())return t;const w=t.replace(/[^A-Za-z0-9']/g,"").replace(/^'+|'+$/g,"");return w?`<span class="wd${RED.has(w.toLowerCase())?" red":""}" data-w="${w}">${t}</span>`:t}).join("");
+  $("rBack").disabled=cur.pg===0;
+  $("rNext").textContent=cur.pg===s.p.length-1?"Done ›":"Next ›";
+}
+$("rText").addEventListener("click",e=>{const w=e.target.closest(".wd");if(!w)return;cur.help.add(w.dataset.w.toLowerCase());for(const x of document.querySelectorAll(".wd.lit"))x.classList.remove("lit");w.classList.add("lit");speak(w.dataset.w,.75,()=>w.classList.remove("lit"))});
+$("rPic").addEventListener("click",e=>{
+  const g=e.target.closest(".it");if(!g)return;const n=g.dataset.n,inn=g.querySelector(".in");
+  if(!HOPLESS.has(n)){inn.classList.remove("hop");void inn.getBoundingClientRect();inn.classList.add("hop")}
+  const f=S[cur.id].p[cur.pg][3];
+  if(f===n&&!cur.found.has(cur.pg)){cur.found.add(cur.pg);$("rFind").className="find ok";$("rFind").textContent=`You found the ${NAME[n]||n}!`;speak(`Yes! The ${NAME[n]||n}!`,.9)}
+  else speak(NAME[n]||n,.8);
+});
+$("rHear").addEventListener("click",()=>{cur.help.add("(read to me)");speak(S[cur.id].p[cur.pg][0],.85)});
+$("rBack").addEventListener("click",()=>{if(cur.pg>0){cur.pg--;page()}});
+$("rNext").addEventListener("click",()=>{if(cur.pg<S[cur.id].p.length-1){cur.pg++;page()}else show("rate")});
+$("rX").addEventListener("click",home);
+document.addEventListener("keydown",e=>{if(!$("read").classList.contains("on"))return;if(e.key==="ArrowRight")$("rNext").click();if(e.key==="ArrowLeft")$("rBack").click()});
+
+for(const b of document.querySelectorAll(".face"))b.addEventListener("click",()=>rate(b.dataset.r));
+function rate(r){
+  const s=S[cur.id],rec=st.read[cur.id]||(st.read[cur.id]={n:0});
+  rec.n++;rec.r=r;rec.last=Date.now();
+  st.log.unshift({d:Date.now(),id:cur.id,l:s.l,r,h:[...cur.help]});st.log=st.log.slice(0,80);
+  let up=false,down=false;
+  if(s.l===st.lvl){
+    if(r==="easy"){st.jr=0;st.hard=0;if(st.lvl<MAX){st.lvl++;up=true}}
+    else if(r==="right"){st.hard=0;st.jr++;if(st.jr>=2&&st.lvl<MAX){st.lvl++;st.jr=0;up=true}}
+    else{st.jr=0;st.hard++;if(st.hard>=2&&st.lvl>1){st.lvl--;st.hard=0;down=true}}
+  }
+  st.max=Math.max(st.max,st.lvl);save();
+  const b=$("aBurst");b.classList.remove("up");void b.offsetWidth;
+  if(up){b.textContent="★";b.classList.add("up");$("aTitle").textContent=`Level ${st.lvl}!`;$("aMsg").textContent=st.lvl===MAX?"You made it to the top level. Wow!":"You leveled up! Your next stories will be a little harder.";speak(`Level ${st.lvl}! Great reading!`,.9)}
+  else if(down){b.textContent="♥";$("aTitle").textContent="Good try!";$("aMsg").textContent="Next we'll read some stories that are a bit easier, so reading feels good."}
+  else if(r==="easy"){b.textContent="★";$("aTitle").textContent="Nice and easy!";$("aMsg").textContent="That one was a breeze."}
+  else if(r==="right"){b.textContent="★";$("aTitle").textContent="Just right!";$("aMsg").textContent=s.l===st.lvl&&st.jr===1?"One more just right story and you level up!":"Great reading!"}
+  else{b.textContent="♥";$("aTitle").textContent="You kept going!";$("aMsg").textContent="Hard stories help your brain grow. We'll try one more at this level."}
+  $("aHelp").innerHTML=[...cur.help].filter(w=>w[0]!=="(").map(w=>`<button data-w="${w}">${w}</button>`).join("");
+  $("aHelpBox").hidden=!$("aHelp").innerHTML;
+  show("after");
+}
+$("aHelp").addEventListener("click",e=>{const b=e.target.closest("button");if(b)speak(b.dataset.w,.75)});
+$("aNext").addEventListener("click",()=>open(pickNext()));
+$("aHome").addEventListener("click",home);
+$("gUp").addEventListener("click",()=>{if(st.lvl<MAX){st.lvl++;st.max=Math.max(st.max,st.lvl);st.jr=st.hard=0;save();home();$("grown").open=true}});
+$("gDown").addEventListener("click",()=>{if(st.lvl>1){st.lvl--;st.jr=st.hard=0;save();home();$("grown").open=true}});
+$("gReset").addEventListener("click",()=>$("sheet").classList.add("on"));
+$("sNo").addEventListener("click",()=>$("sheet").classList.remove("on"));
+$("sYes").addEventListener("click",()=>{st=blank();save();$("sheet").classList.remove("on");home()});
+home();
+}
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const t=document.getElementById('offl');if(t)t.textContent='✓ Ready to use offline'}).catch(()=>{}))}</script>
+</body>
+</html>
